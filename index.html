@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>Gyroid Joe</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #100c1c;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		
+        /* joe-load */
+        #status{background:radial-gradient(ellipse at center,#34204c 0,#110c25 65%);visibility:visible}
+        #status-splash{width:clamp(76px,22vh,182px);height:auto;top:-14%;object-fit:contain}
+        #status::after{content:"GYROID JOE";position:absolute;top:58%;color:#ffcf47;font:italic 1000 clamp(26px,5vh,54px) Arial,sans-serif;letter-spacing:-.04em}
+        #status-progress{bottom:24%;display:block;accent-color:#45ffd0;background:#413758;border:none;height:9px;width:min(320px,58vw);transform:skew(-19deg)}
+        #status-progress::-webkit-progress-bar{background:#413758}
+        #status-progress::-webkit-progress-value{background:#45ffd0}
+        #status:has(#status-notice[style*="block"])::after,#status:has(#status-notice[style*="block"]) img{display:none}
+        </style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<link rel="manifest" href="index.manifest.json">
+
+	<meta name="theme-color" content="#100c24">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="Gyroid Joe">
+        <meta name="description" content="Race the Avocado Princess and explore three temples in a rocket kart. Install Gyroid Joe for offline play.">
+        <link rel="license" href="Notices/Godot.txt">
+        <link rel="license" href="Notices/BarlowCondensed-OFL.txt">
+        <link rel="license" href="Notices/BarlowSemiCondensed-OFL.txt">
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--true fullsize--false use-filter--true" src="index.icon.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<style>
+  @font-face { font-family: Joe; src: url(BarlowCondensed-BlackItalic.ttf); font-display: swap }
+  @font-face { font-family: Crew; src: url(BarlowSemiCondensed-Bold.ttf); font-display: swap }
+  #phone-guide { display:none }
+  #status::after { font: clamp(26px,6vh,56px)/1 Joe,Arial,sans-serif; letter-spacing:.015em }
+  #status-splash { width:min(28vh,160px) }
+  @media (orientation:portrait) and (pointer:coarse), (orientation:portrait) and (max-width:540px) {
+    #phone-guide:not([hidden]) {
+      --mint:#42ffce; --gold:#ffd13e; --cream:#fff8df;
+      display:flex; position:fixed; z-index:10; inset:0; box-sizing:border-box;
+      padding: max(22px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));
+      align-items:center; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y;
+      color:var(--cream); text-align:center; font:18px/1.28 Crew,Arial,sans-serif;
+      background:radial-gradient(ellipse 92% 57% at 50% 12%,#3d2c6e 0,transparent 90%),
+                 repeating-linear-gradient(-62deg,#150f2d 0 18px,#170f31 18px 36px);
+    }
+    #phone-guide::before { content:""; position:fixed; inset:0 0 auto; height:6px;
+      background:repeating-linear-gradient(-64deg,var(--gold) 0 17px,#150f2d 17px 22px) }
+    #phone-guide main { width:min(100%,380px); margin:auto; padding-block:4px }
+    #phone-guide .badge { display:block; width:clamp(82px,19svh,156px); margin:0 auto; transform:rotate(-7deg);
+      filter:drop-shadow(0 7px #0d0922) }
+    #phone-guide h1 { font:clamp(50px,15vw,74px)/1 Joe,Impact,sans-serif; margin:1.6svh 0 0;
+      color:var(--gold); text-shadow:0 4px #a83b21,0 7px #100c24; transform:rotate(-3deg) }
+    #phone-guide h1 span { color:var(--cream) }
+    #phone-guide .signal { margin:2.4svh auto 0; color:var(--mint); font-size:15px; letter-spacing:.04em }
+    #phone-guide .signal::before { content:"";display:inline-block; vertical-align:2px;
+      width:7px; height:7px; margin-right:7px; background:currentColor; transform:rotate(45deg) }
+    #phone-guide h2 { margin:3.7svh auto 7px; text-transform:uppercase; font:clamp(31px,8vw,41px)/1.08 Joe,Impact,sans-serif }
+    #phone-guide h2 svg { width:1.24em; height:1.24em; vertical-align:-.24em; margin-right:.26em; color:var(--gold) }
+    #phone-guide p { margin:0 auto; max-width:300px }
+    #phone-guide .advice { color:#cfcae8; font-size:17px }
+    #phone-guide .pin { padding-top:2.6svh; margin-top:3svh; border-top:1px solid #574875 }
+    #phone-guide .pin p { font-size:17px; max-width:304px }
+    #phone-guide strong { color:var(--gold); font-weight:normal }
+    #phone-guide button { min-height:46px; border:0; cursor:pointer; color:var(--cream);
+      background:none; font:17px Crew,Arial,sans-serif; text-decoration:underline; text-underline-offset:4px; padding:0 16px }
+    #phone-guide #pin-now { margin:0 auto 10px; padding:6px 32px; background:var(--gold); color:#100c24;
+      font:23px Joe,Impact,sans-serif; text-transform:uppercase; text-decoration:none;
+      clip-path:polygon(6% 0,100% 0,94% 100%,0 100%) }
+    #phone-guide #keep-upright { margin-top:1.6svh; color:#ded8fb }
+  }
+  @media (display-mode:standalone), (display-mode:fullscreen) { #phone-guide .pin { display:none } }
+</style>
+<section id="phone-guide" aria-label="Phone controls">
+  <main>
+    <img class="badge" alt="" src="index.512x512.png">
+    <h1>GYROID <span>JOE</span></h1>
+    <p class="signal" id="phone-status" role="status">Loading the temples…</p>
+    <h2><svg aria-hidden="true" viewBox="0 0 52 52" stroke="currentColor" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="21" width="41" height="24" rx="4"/><path d="M39 30v6M10 14Q23 -3 40 13m0-8v9h-9"/></svg>Turn to play</h2>
+    <p class="advice">Rotate your phone sideways for a full view of the track and touch controls.</p>
+    <div class="pin" id="pin-help">
+      <button type="button" id="pin-now" hidden>Install game</button>
+      <p id="pin-copy">In your browser menu, choose <strong>Add to Home Screen</strong> to play offline.</p>
+    </div>
+    <button type="button" id="keep-upright">Play in portrait</button>
+  </main>
+</section>
+<script>
+(() => {
+  const guide = document.getElementById('phone-guide')
+  const hint = document.getElementById('pin-copy')
+  const pin = document.getElementById('pin-now')
+  const help = document.getElementById('pin-help')
+  const signal = document.getElementById('phone-status')
+  const progress = document.getElementById('status-progress')
+  const isApple = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  if (navigator.standalone) help.hidden = true
+  if (isApple) hint.innerHTML = 'In Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. Open the game from its icon while online the first time.'
+  else if (/Android/.test(navigator.userAgent)) hint.innerHTML = 'Open Chrome’s <strong>⋮</strong> menu and choose <strong>Install</strong> or <strong>Add to Home screen</strong>.'
+  for (const event of ['touchstart','touchend','pointerdown','pointerup','mousedown','mouseup']) {
+    guide.addEventListener(event, e => e.stopPropagation(), {passive:true})
+  }
+  document.getElementById('keep-upright').onclick = () => { guide.hidden = true }
+  let prompt
+  window.addEventListener('beforeinstallprompt', event => {
+    if (!guide.getClientRects().length) return
+    event.preventDefault()
+    prompt = event
+    pin.hidden = false
+    hint.hidden = true
+  })
+  pin.onclick = async () => {
+    if (!prompt) return
+    const action = prompt
+    prompt = null
+    pin.hidden = true
+    hint.hidden = false
+    await action.prompt()
+    if ((await action.userChoice).outcome === 'accepted') help.hidden = true
+  }
+  window.addEventListener('appinstalled', () => { help.hidden = true })
+  let cached = false
+  const measure = () => {
+    if (document.getElementById('status-notice')?.textContent.trim()) guide.hidden = true
+    if (!progress.isConnected) {
+      signal.textContent = cached ? 'Ready to play offline' : 'Ready to play'
+      return
+    }
+    if (progress.position >= 0) signal.textContent = 'Loading the temples · ' + Math.round(progress.position * 100) + '%'
+    setTimeout(measure, 350)
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(reg => {
+    if (reg.scope === new URL('./',location.href).href) {
+      cached = true
+      if (!progress.isConnected) signal.textContent = 'Ready to play offline'
+    }
+  })
+  measure()
+})()
+</script>
+
+<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":28802752,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
+
