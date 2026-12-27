@@ -1,7 +1,7 @@
 // A Pages project shares its origin with other apps. Stay inside this game's scope.
 const ROOT = new URL(self.registration.scope)
 const PREFIX = 'GyroidJoe:' + ROOT.pathname + ':'
-const CACHE = PREFIX + '101204735ab3efcd6b7b'
+const CACHE = PREFIX + '812ea33725f84b123e42'
 const FILES = ["BarlowCondensed-BlackItalic.ttf","BarlowSemiCondensed-Bold.ttf","Notices/BarlowCondensed-OFL.txt","Notices/BarlowSemiCondensed-OFL.txt","Notices/Godot.txt","index.144x144.png","index.180x180.png","index.192x192.png","index.512x512.png","index.apple-touch-icon.png","index.audio.position.worklet.js","index.audio.worklet.js","index.html","index.icon.png","index.js","index.manifest.json","index.maskable.png","index.offline.html","index.pck","index.png","index.wasm"]
 const scoped = path => new URL(path, ROOT).href
 
@@ -9,7 +9,8 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE)
     // Install the complete build or let the last working version take over.
-    await cache.addAll(FILES.map(scoped))
+    const mode = self.registration.active ? 'no-cache' : 'default'
+    await cache.addAll(FILES.map(file => new Request(scoped(file), {cache: mode})))
   })())
 })
 
